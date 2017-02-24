@@ -1,47 +1,57 @@
 # Protocol
-RemExec uses simple http-like text protocol to communicate client with server.
+Для связи между сервером и клиентом RemExec использует простой, похожий на http, текстовый протокол.
 
 ## Request
-After client is connected to server, it's waiting for a commands. Command structure listed below:
+Сразу после подключения клиента сервер ожидает от него команд. Структура команды представлена ниже:
 ```
-<COMMAND> <arguments...>
-[<parameter1_name>: <value1>]
-[<parameter2_name>: <value2>]
-[...]
-
+<COMMAND> <arguments...>\n
+[<parameter1_name>: <value1>\n]
+[<parameter2_name>: <value2>\n]
+[...\n]
+\n
+[<тело>\n
+\n]
 ```
-`<COMMAND>` - name of requested command. Must be uppercase.
-Blank line at the end of command is important (like in http). 
-Parameters list depends on requested command.
+Где `\n` означает перенос строки, здесь и далее это добавлено для большей наглядности.  
+`<COMMAND>` - имя команды, должно быть в верхнем регистре.  
+`<тело>` - может встречаться в некоторых командах для передачи дополнительных (больших) данных серверу. Например, используется в команде FILE. Если наличие тела не предполагается командой, то два дополнительных переноса строк писать не нужно.  
+Пустая строка в конце команды должна обязательно присутствовать (как и в http). 
+Список параметров может быть любым, порядок не важен. Некоторые команды могут иметь обязательные параметры. Если встречается несколько параметров с одним именем, используется последнее встреченное значение.
 
-### Example of request
-Execute the 'echo-files' command with 1 file attached.
+### Пример запроса к серверу
+Отправить серверу файл file.txt.
 ```
-EXEC echo-files
-File: 4 file.txt
-test
-
+FILE\n
+Name: file.txt\n
+Size: 4\n
+\n
+body\n
+\n
 ```
 
 ## Response
-Server respond with status and body.
+Сервер отвечает такими же командами. Обычно в командах сервера содержится статус и дополнительная информация.
 ```
-OK
-<response_body>
+OK\n
+\n
 ```
-or
+или в случае ошибки
 ```
-ERROR <code> <info>
+ERROR <code> <info>\n
+\n
 ```
-List of error codes watch in [[Error codes|ErrorCodes]].
+Список кодов ошибки представлен в [[Error codes|ErrorCodes]].
 
-### Example
-For request in previous section:
+### Пример ответа сервера
+Для запроса, использованного в секции примера запроса клиента:
 ```
-OK
-test
+OK\n
+\n
 ```
-or, if it's error:
+Пример ошибки:
 ```
-ERROR 2 Task not found: echo-files
+EXEC echo-files\n
+\n
+ERROR 2 Task not found: echo-files\n
+\n
 ```
