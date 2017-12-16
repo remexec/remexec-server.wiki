@@ -18,3 +18,6 @@ ERROR 4 File not found
 ```
 ERROR 5 Can't create file: <filename>
 ```
+```
+ERROR 6 Task execution timeout exceeded
+```
